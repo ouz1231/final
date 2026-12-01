@@ -108,7 +108,7 @@ _HERO_STYLE = """
 }
 .bl-hero .bl-hero-greeting {
   margin: 0;
-  font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif;
+  font-family: 'serif', 'serif', serif;
   font-weight: 500;
   font-size: clamp(1.3rem, 2.5vw, 2rem);
   line-height: 1.45;
@@ -119,7 +119,7 @@ _HERO_STYLE = """
 }
 .bl-hero .bl-hero-message {
   margin: 0;
-  font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif;
+  font-family: 'serif', 'serif', serif;
   font-weight: 300;
   font-size: clamp(0.88rem, 1.3vw, 1.04rem);
   letter-spacing: 0.04em;
@@ -447,7 +447,7 @@ def _render_empty_library_prompt() -> None:
 
 def render() -> None:
     """오늘의 메시지와 실제 독서 기록 요약을 대시보드로 표시합니다."""
-    page_header("홈", "나의 독서 기록")
+    page_header("BookLog")
     today = date.today()
     books = data_store.read_table("books")
     sessions = data_store.read_table("sessions")

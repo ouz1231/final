@@ -82,10 +82,16 @@ def page_header(title: str, subtitle: str | None = None) -> None:
             f"{description}</div>"
         )
     with action:
-        if st.button("＋ 책 추가", key="global_add_book"):
-            from book_dialogs import open_add_book_dialog
+        with st.container(
+            horizontal=True,
+            horizontal_alignment="right",
+            vertical_alignment="top",
+            gap=None,
+        ):
+            if st.button("＋ 책 추가", key="global_add_book"):
+                from book_dialogs import open_add_book_dialog
 
-            open_add_book_dialog()
+                open_add_book_dialog()
 
 
 def section_title(text: str) -> None:

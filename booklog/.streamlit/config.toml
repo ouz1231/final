@@ -5,5 +5,8 @@ backgroundColor = "#F7F4ED"
 secondaryBackgroundColor = "#EAE4D8"
 textColor = "#282925"
 
+[server]
+runOnSave = true
+
 [browser]
 gatherUsageStats = false
