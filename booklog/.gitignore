@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.DS_Store
+data/_backup/
+# 개인 기록을 저장소에 올리고 싶지 않다면 아래 줄의 주석을 해제하세요.
+# data/*.csv
