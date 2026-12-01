@@ -349,7 +349,7 @@ def _render_year_goal(books, today: date) -> None:
     goal = _integer(goal_value, DEFAULT_YEARLY_GOAL)
     metrics = calculate_yearly_goal_metrics(books, goal, today)
     section_title("연간 독서 목표")
-    with st.container(border=True):
+    with st.container(border=False):
         columns = st.columns([1, 0.7, 1])
         with columns[1]:
             ring(

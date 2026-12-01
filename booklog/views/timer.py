@@ -122,14 +122,14 @@ def _render_clock(
     if started_at.date() == date.today():
         today_seconds += elapsed_seconds
     percent = today_seconds / 60 / daily_goal_minutes * 100
-    center_column = st.columns([1, 2, 1])[1]
-    with center_column:
+    with st.container(horizontal=True, horizontal_alignment="center"):
         ring(
             percent,
             _format_elapsed(elapsed_seconds),
             size=176,
             center_font_size=26,
         )
+    with st.container(horizontal=True, horizontal_alignment="center"):
         st.caption(
             f"오늘 {today_seconds / 60:.0f}분 · 하루 목표 {daily_goal_minutes}분"
         )
