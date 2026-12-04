@@ -23,6 +23,10 @@ COVER_RADIUS = "8px"
 PILL_RADIUS = "999px"
 COVER_RULE = "rgba(255,255,255,0.55)"
 SERIF_FONT = "'Noto Serif KR', 'Batang', serif"
+SPINE_DEFAULT_WIDTH = 76
+SPINE_DEFAULT_HEIGHT = 210
+SPINE_MAX_WIDTH = 108
+SPINE_MAX_HEIGHT = 210
 
 GENRES = ("소설", "시&에세이", "자기계발")
 GENRE_COLORS = {
@@ -200,7 +204,7 @@ def apply_theme() -> None:
             padding: 12px 0 0;
         }
         .st-key-book_spine_shelf [data-testid="stButton"] button {
-            width: min(76px, 100%);
+            width: 76px;
             height: 210px;
             overflow: hidden;
             margin: 0 auto;

@@ -6,6 +6,7 @@ import base64
 import html
 import math
 import mimetypes
+import struct
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -27,6 +28,10 @@ from theme import (
     GOLD,
     INK,
     MUTED,
+    SPINE_DEFAULT_HEIGHT,
+    SPINE_DEFAULT_WIDTH,
+    SPINE_MAX_HEIGHT,
+    SPINE_MAX_WIDTH,
     MUTED_LIGHT,
     PILL_RADIUS,
     SERIF_FONT,
@@ -223,6 +228,52 @@ def genre_cover(title: str, author: str, genre: str) -> str:
     )
 
 
+def _image_dimensions(image_bytes: bytes, mime_type: str) -> tuple[int, int] | None:
+    """PNG/JPG 바이트에서 이미지의 너비와 높이를 읽습니다."""
+    if mime_type == "image/png":
+        if (
+            len(image_bytes) < 24
+            or image_bytes[:8] != b"\x89PNG\r\n\x1a\n"
+            or image_bytes[12:16] != b"IHDR"
+        ):
+            return None
+        width, height = struct.unpack(">II", image_bytes[16:24])
+        return (width, height) if width and height else None
+
+    if mime_type != "image/jpeg" or not image_bytes.startswith(b"\xff\xd8"):
+        return None
+
+    frame_markers = {
+        0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+        0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF,
+    }
+    offset = 2
+    while offset + 4 <= len(image_bytes):
+        if image_bytes[offset] != 0xFF:
+            offset += 1
+            continue
+        while offset < len(image_bytes) and image_bytes[offset] == 0xFF:
+            offset += 1
+        if offset >= len(image_bytes):
+            return None
+        marker = image_bytes[offset]
+        offset += 1
+        if marker in {0xD8, 0xD9, 0x01, *range(0xD0, 0xD8)}:
+            continue
+        if offset + 2 > len(image_bytes):
+            return None
+        segment_length = struct.unpack(">H", image_bytes[offset : offset + 2])[0]
+        if segment_length < 2 or offset + segment_length > len(image_bytes):
+            return None
+        if marker in frame_markers and segment_length >= 7:
+            height, width = struct.unpack(">HH", image_bytes[offset + 3 : offset + 7])
+            return (width, height) if width and height else None
+        if marker == 0xDA:
+            return None
+        offset += segment_length
+    return None
+
+
 def book_spine(book_row: Mapping[str, object], key: str) -> bool:
     """이미지 또는 장르색 대체 책등을 상세 팝업을 여는 버튼으로 표시합니다."""
     book_id = str(book_row.get("book_id", ""))
@@ -233,6 +284,7 @@ def book_spine(book_row: Mapping[str, object], key: str) -> bool:
         raise ValueError("책등 버튼 key는 유효한 식별자여야 합니다.")
 
     image_uri = ""
+    image_size: tuple[int, int] | None = None
     for suffix in (".jpg", ".png"):
         candidate = (DATA_DIR / "covers" / f"{book_id}_spine{suffix}").resolve()
         covers_root = (DATA_DIR / "covers").resolve()
@@ -242,19 +294,37 @@ def book_spine(book_row: Mapping[str, object], key: str) -> bool:
         if mime_type not in {"image/jpeg", "image/png"}:
             continue
         try:
-            encoded = base64.b64encode(candidate.read_bytes()).decode("ascii")
+            image_bytes = candidate.read_bytes()
         except OSError:
             continue
+        image_size = _image_dimensions(image_bytes, mime_type)
+        if image_size is None:
+            continue
+        encoded = base64.b64encode(image_bytes).decode("ascii")
         image_uri = f"data:{mime_type};base64,{encoded}"
         break
 
+    spine_width, spine_height = SPINE_DEFAULT_WIDTH, SPINE_DEFAULT_HEIGHT
+    if image_size is not None:
+        original_width, original_height = image_size
+        scale = min(
+            SPINE_MAX_WIDTH / original_width,
+            SPINE_MAX_HEIGHT / original_height,
+            1.0,
+        )
+        spine_width = max(1, round(original_width * scale))
+        spine_height = max(1, round(original_height * scale))
+
     image_style = (
-        f"background-image:url('{image_uri}');color:transparent;font-size:0;"
+        f"background-image:url('{image_uri}');background-size:100% 100%;"
+        "color:transparent;font-size:0;"
         if image_uri
         else f"background-color:{background};"
     )
     st.markdown(
-        f"<style>.st-key-{key} button {{{image_style}}}</style>",
+        f"<style>.st-key-{key} button {{"
+        f"width:{spine_width}px!important;height:{spine_height}px!important;"
+        f"{image_style}}}</style>",
         unsafe_allow_html=True,
     )
     return st.button(title, key=key, help=f"{title} 상세 보기")

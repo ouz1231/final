@@ -96,9 +96,9 @@ def _render_all_bookshelf(books, ratings: dict[str, str]) -> None:
     rows = [row.to_dict() for _, row in books.iterrows()]
     selected_book = None
     with st.container(key="book_spine_shelf"):
-        for offset in range(0, len(rows), 12):
-            batch = rows[offset : offset + 12]
-            columns = st.columns(30)
+        for offset in range(0, len(rows), 6):
+            batch = rows[offset : offset + 6]
+            columns = st.columns(6)
             for index, (column, book) in enumerate(zip(columns, batch, strict=False)):
                 with column:
                     if book_spine(book, key=f"shelf_spine_{offset + index}"):
