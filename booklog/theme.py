@@ -23,7 +23,7 @@ COVER_RADIUS = "8px"
 PILL_RADIUS = "999px"
 COVER_RULE = "rgba(255,255,255,0.55)"
 SERIF_FONT = "'Noto Serif KR', 'Batang', serif"
-SPINE_DEFAULT_WIDTH = 76
+SPINE_DEFAULT_WIDTH = 44
 SPINE_DEFAULT_HEIGHT = 210
 SPINE_MAX_WIDTH = 108
 SPINE_MAX_HEIGHT = 210
@@ -224,7 +224,7 @@ def apply_theme() -> None:
             transition: transform 160ms ease, box-shadow 160ms ease;
         }
         .st-key-book_spine_shelf [data-testid="stHorizontalBlock"] {
-            gap: 4px !important;
+            gap: 2px !important;
             flex-wrap: wrap;
             row-gap: 10px !important;
         }

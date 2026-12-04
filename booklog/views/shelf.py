@@ -91,19 +91,49 @@ def _show_book_detail(book: dict[str, str], rating: str | None) -> None:
 
 
 def _render_all_bookshelf(books, ratings: dict[str, str]) -> None:
-    """모든 상태의 책등을 표시하고 선택한 책의 상세 팝업을 엽니다."""
+    """모든 상태의 책등을 공간이 찰 때만 줄바꿈하여 표시하고 상세 팝업을 엽니다."""
     section_title("전체 책장")
+
+    st.markdown(
+        """
+        <style>
+        div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .shelf-flow-anchor) {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: flex-end !important;
+            align-content: flex-start !important;
+            justify-content: flex-start !important;
+            column-gap: 4px !important;
+            row-gap: 28px !important;
+            width: 100% !important;
+        }
+        div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .shelf-flow-anchor)
+            > div[data-testid="stElementContainer"] {
+            width: auto !important;
+            min-width: 0 !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+        }
+        div[data-testid="stVerticalBlock"]:has(> div[data-testid="stElementContainer"] .shelf-flow-anchor)
+            > div[data-testid="stElementContainer"]:has(.shelf-flow-anchor) {
+            display: none !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
     rows = [row.to_dict() for _, row in books.iterrows()]
     selected_book = None
     with st.container(key="book_spine_shelf"):
-        for offset in range(0, len(rows), 25):
-            batch = rows[offset : offset + 25]
-            columns = st.columns(len(batch), gap="small")
-            for index, (column, book) in enumerate(zip(columns, batch, strict=False)):
-                with column:
-                    if book_spine(book, key=f"shelf_spine_{offset + index}"):
-                        selected_book = book
-            st.markdown('<div class="booklog-spine-shelf"></div>', unsafe_allow_html=True)
+        with st.container(key="shelf_flow_container"):
+            st.markdown('<span class="shelf-flow-anchor"></span>', unsafe_allow_html=True)
+            for index, book in enumerate(rows):
+                if book_spine(book, key=f"shelf_spine_{index}"):
+                    selected_book = book
+        st.markdown('<div class="booklog-spine-shelf"></div>', unsafe_allow_html=True)
+
     if selected_book is not None:
         _show_book_detail(
             selected_book,
@@ -281,3 +311,4 @@ def render() -> None:
             with column:
                 book_card(book, rating_by_book.get(book["book_id"]))
                 _render_book_actions(book)
+                
