@@ -223,6 +223,19 @@ def apply_theme() -> None:
             white-space: normal;
             transition: transform 160ms ease, box-shadow 160ms ease;
         }
+        .st-key-book_spine_shelf [data-testid="stHorizontalBlock"] {
+            gap: 4px !important;
+            flex-wrap: wrap;
+            row-gap: 10px !important;
+        }
+        .st-key-book_spine_shelf [data-testid="column"] {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+        }
+        .st-key-book_spine_shelf [data-testid="stButton"] button {
+            margin: 0;
+        }
         .st-key-book_spine_shelf [data-testid="stButton"] button:hover {
             transform: translateY(-6px);
             box-shadow: 0 8px 16px rgba(40,41,37,0.24);

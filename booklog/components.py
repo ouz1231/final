@@ -327,7 +327,8 @@ def book_spine(book_row: Mapping[str, object], key: str) -> bool:
         f"{image_style}}}</style>",
         unsafe_allow_html=True,
     )
-    return st.button(title, key=key, help=f"{title} 상세 보기")
+    label = "\u00a0" if image_uri else title
+    return st.button(label, key=key, help=f"{title} 상세 보기")
 
 
 def _cover_image(path_value: object) -> str | None:
