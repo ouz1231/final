@@ -44,7 +44,6 @@ DAILY_MESSAGES = (
 
 _HERO_STYLE = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;500;600&display=swap');
 .bl-hero {
   position: relative;
   width: 100%;
@@ -108,22 +107,22 @@ _HERO_STYLE = """
 }
 .bl-hero .bl-hero-greeting {
   margin: 0;
-  font-family: 'serif', 'serif', serif;
+  font-family: var(--booklog-serif);
   font-weight: 500;
   font-size: clamp(1.3rem, 2.5vw, 2rem);
   line-height: 1.45;
   letter-spacing: 0.03em;
-  color: #f7ecd6;
+  color: #FFFFFF !important;
   text-shadow: 0 2px 18px rgba(10, 8, 20, 0.7);
   word-break: keep-all;
 }
 .bl-hero .bl-hero-message {
   margin: 0;
-  font-family: 'serif', 'serif', serif;
+  font-family: var(--booklog-serif);
   font-weight: 300;
   font-size: clamp(0.88rem, 1.3vw, 1.04rem);
   letter-spacing: 0.04em;
-  color: rgba(242, 228, 202, 0.82);
+  color: #FFFFFF !important;
   text-shadow: 0 1px 12px rgba(10, 8, 20, 0.8);
   word-break: keep-all;
 }

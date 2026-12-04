@@ -223,6 +223,43 @@ def genre_cover(title: str, author: str, genre: str) -> str:
     )
 
 
+def book_spine(book_row: Mapping[str, object], key: str) -> bool:
+    """이미지 또는 장르색 대체 책등을 상세 팝업을 여는 버튼으로 표시합니다."""
+    book_id = str(book_row.get("book_id", ""))
+    title = str(book_row.get("title", "") or "")
+    genre = str(book_row.get("genre", ""))
+    background = GENRE_COLORS.get(genre, INK)
+    if not key.isidentifier():
+        raise ValueError("책등 버튼 key는 유효한 식별자여야 합니다.")
+
+    image_uri = ""
+    for suffix in (".jpg", ".png"):
+        candidate = (DATA_DIR / "covers" / f"{book_id}_spine{suffix}").resolve()
+        covers_root = (DATA_DIR / "covers").resolve()
+        if not candidate.is_relative_to(covers_root) or not candidate.is_file():
+            continue
+        mime_type = mimetypes.guess_type(candidate.name)[0]
+        if mime_type not in {"image/jpeg", "image/png"}:
+            continue
+        try:
+            encoded = base64.b64encode(candidate.read_bytes()).decode("ascii")
+        except OSError:
+            continue
+        image_uri = f"data:{mime_type};base64,{encoded}"
+        break
+
+    image_style = (
+        f"background-image:url('{image_uri}');color:transparent;font-size:0;"
+        if image_uri
+        else f"background-color:{background};"
+    )
+    st.markdown(
+        f"<style>.st-key-{key} button {{{image_style}}}</style>",
+        unsafe_allow_html=True,
+    )
+    return st.button(title, key=key, help=f"{title} 상세 보기")
+
+
 def _cover_image(path_value: object) -> str | None:
     """data/covers 안에 있는 표지 이미지를 이스케이프된 data URI로 반환합니다."""
     if not path_value:

@@ -206,6 +206,47 @@ def _remove_cover(relative_path: str) -> None:
         path.unlink()
 
 
+def _spine_path(book_id: str) -> Path | None:
+    """책등 이미지 경로를 확장자 순으로 찾아 반환합니다."""
+    for suffix in (".jpg", ".png"):
+        path = COVERS_DIR / f"{book_id}_spine{suffix}"
+        if path.is_file():
+            return path
+    return None
+
+
+def _save_spine(book_id: str, uploaded_file: UploadedBookCover) -> Path:
+    """업로드한 PNG/JPG 책등 이미지를 표지 폴더에 원자적으로 저장합니다."""
+    suffix = Path(str(uploaded_file.name)).suffix.lower()
+    if suffix == ".jpeg":
+        suffix = ".jpg"
+    if suffix not in {".jpg", ".png"}:
+        raise ValueError("책등 이미지는 PNG 또는 JPG 파일만 사용할 수 있어요.")
+    COVERS_DIR.mkdir(parents=True, exist_ok=True)
+    target = COVERS_DIR / f"{book_id}_spine{suffix}"
+    fd, temp_name = tempfile.mkstemp(prefix=f".{book_id}_spine_", dir=COVERS_DIR)
+    try:
+        with os.fdopen(fd, "wb") as temp_file:
+            temp_file.write(uploaded_file.getvalue())
+            temp_file.flush()
+            os.fsync(temp_file.fileno())
+        os.replace(temp_name, target)
+        for previous_suffix in {".jpg", ".png"} - {suffix}:
+            (COVERS_DIR / f"{book_id}_spine{previous_suffix}").unlink(
+                missing_ok=True
+            )
+    finally:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+    return target
+
+
+def _remove_spine(book_id: str) -> None:
+    """책 ID에 해당하는 PNG/JPG 책등 이미지를 제거합니다."""
+    for suffix in (".jpg", ".png"):
+        (COVERS_DIR / f"{book_id}_spine{suffix}").unlink(missing_ok=True)
+
+
 def _completion_session_row(
     book_id: str, finish_date: date, minutes: int, session_id: str | None = None
 ) -> dict[str, object]:
@@ -241,6 +282,8 @@ def _render_book_fields(
     minutes_key = _key(mode, "minutes", book_id)
     cover_key = _key(mode, "cover", book_id)
     remove_cover_key = _key(mode, "remove_cover", book_id)
+    spine_key = _key(mode, "spine", book_id)
+    remove_spine_key = _key(mode, "remove_spine", book_id)
 
     st.text_input("제목 *", key=title_key, max_chars=200)
     st.text_input("저자", key=author_key, max_chars=120)
@@ -319,12 +362,21 @@ def _render_book_fields(
         type=["png", "jpg", "jpeg"],
         key=cover_key,
     )
+    spine = st.file_uploader(
+        "책등 이미지 (선택, PNG/JPG)",
+        type=["png", "jpg", "jpeg"],
+        key=spine_key,
+    )
     old_cover = existing["cover_path"] if existing else ""
     if old_cover:
         old_path = (Path(__file__).resolve().parent / "data" / old_cover).resolve()
         if old_path.is_relative_to(COVERS_DIR.resolve()) and old_path.is_file():
             st.image(str(old_path), caption="현재 표지", width=120)
         st.checkbox("기존 표지 제거", key=remove_cover_key)
+    old_spine = _spine_path(book_id) if book_id else None
+    if old_spine is not None:
+        st.image(str(old_spine), caption="현재 책등 이미지", width=100)
+        st.checkbox("기존 책등 이미지 제거", key=remove_spine_key)
 
     title = st.session_state[title_key].strip()
     duplicates = False
@@ -384,10 +436,15 @@ def _render_book_fields(
         remove_cover = bool(
             st.session_state.get(remove_cover_key, False) and cover is None
         )
+        remove_spine = bool(
+            st.session_state.get(remove_spine_key, False) and spine is None
+        )
         try:
             cover_path = _save_cover(target_id, cover) if cover is not None else old_cover
+            if spine is not None:
+                _save_spine(target_id, spine)
         except (OSError, ValueError) as exc:
-            st.error(f"표지를 저장하지 못했습니다: {exc}")
+            st.error(f"이미지를 저장하지 못했습니다: {exc}")
             return
         if remove_cover:
             cover_path = ""
@@ -414,6 +471,8 @@ def _render_book_fields(
             _remove_cover(old_cover_path)
         elif mode == "edit" and cover is not None and old_cover_path != cover_path:
             _remove_cover(old_cover_path)
+        if remove_spine:
+            _remove_spine(target_id)
 
         if status == "완독" and minutes:
             session_id = (

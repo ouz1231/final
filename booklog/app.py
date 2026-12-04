@@ -6,7 +6,7 @@ import streamlit as st
 
 from data_store import init_data, make_backup_zip, restore_backup_zip
 from theme import apply_theme
-from views import calendar_view, goal, home, recommend, report, review, shelf, timer
+from views import calendar_view, goal, home, report, review, shelf, timer
 
 st.set_page_config(
     page_title="BookLog · 나의 독서 기록",
@@ -39,12 +39,6 @@ if hasattr(st, "navigation") and hasattr(st, "Page"):
         ),
         st.Page(goal.render, title="목표", icon=":material/flag:", url_path="goal"),
         st.Page(
-            recommend.render,
-            title="추천",
-            icon=":material/auto_awesome:",
-            url_path="recommend",
-        ),
-        st.Page(
             report.render,
             title="연말 결산",
             icon=":material/auto_graph:",
@@ -60,7 +54,6 @@ else:
         "타이머": timer.render,
         "캘린더": calendar_view.render,
         "목표": goal.render,
-        "추천": recommend.render,
         "연말 결산": report.render,
     }
     selected = st.sidebar.radio("메뉴", list(view_functions))

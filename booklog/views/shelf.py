@@ -6,7 +6,7 @@ import streamlit as st
 
 import data_store
 from book_dialogs import open_edit_book_dialog
-from components import book_card, empty_state, page_header
+from components import book_card, book_spine, empty_state, page_header, section_title
 
 STATUS_OPTIONS = ("위시", "읽는 중", "완독")
 
@@ -68,6 +68,47 @@ def _finish_reading(book_id: str, total_pages: int, finish_date: date) -> None:
     )
     st.toast("완독을 축하해요! 한 권의 기록이 더해졌어요.")
     st.rerun()
+
+
+@st.dialog("책 상세", width="large")
+def _show_book_detail(book: dict[str, str], rating: str | None) -> None:
+    """선택한 책의 표지와 기록 정보를 팝업으로 표시합니다."""
+    detail_column, info_column = st.columns([0.65, 0.35])
+    with detail_column:
+        book_card(book, rating)
+    with info_column:
+        st.subheader(book["title"])
+        st.caption(f"저자 · {book['author'] or '미등록'}")
+        st.caption(f"장르 · {book['genre'] or '미등록'}")
+        st.caption(f"태그 · {book['tags'].replace(';', ', ') or '없음'}")
+        st.caption(f"상태 · {book['status'] or '미등록'}")
+        if book["start_date"]:
+            st.caption(f"시작일 · {book['start_date']}")
+        if book["finish_date"]:
+            st.caption(f"완독일 · {book['finish_date']}")
+    if st.button("닫기", key=f"shelf_detail_close_{book['book_id']}"):
+        st.rerun()
+
+
+def _render_all_bookshelf(books, ratings: dict[str, str]) -> None:
+    """모든 상태의 책등을 표시하고 선택한 책의 상세 팝업을 엽니다."""
+    section_title("전체 책장")
+    rows = [row.to_dict() for _, row in books.iterrows()]
+    selected_book = None
+    with st.container(key="book_spine_shelf"):
+        for offset in range(0, len(rows), 12):
+            batch = rows[offset : offset + 12]
+            columns = st.columns(30)
+            for index, (column, book) in enumerate(zip(columns, batch, strict=False)):
+                with column:
+                    if book_spine(book, key=f"shelf_spine_{offset + index}"):
+                        selected_book = book
+            st.markdown('<div class="booklog-spine-shelf"></div>', unsafe_allow_html=True)
+    if selected_book is not None:
+        _show_book_detail(
+            selected_book,
+            ratings.get(selected_book["book_id"]),
+        )
 
 
 def _render_book_actions(book: dict[str, str]) -> None:
@@ -184,6 +225,10 @@ def render() -> None:
         empty_state("아직 책이 없어요. ＋ 책 추가로 시작해 보세요.")
         return
 
+    ratings = data_store.read_table("ratings")
+    rating_by_book = dict(zip(ratings["book_id"], ratings["rating"], strict=True))
+    _render_all_bookshelf(books, rating_by_book)
+
     counts = {
         status: int((books["status"] == status).sum()) for status in STATUS_OPTIONS
     }
@@ -229,8 +274,6 @@ def render() -> None:
         empty_state("이 상태의 책이 아직 없어요.")
         return
 
-    ratings = data_store.read_table("ratings")
-    rating_by_book = dict(zip(ratings["book_id"], ratings["rating"], strict=True))
     rows = [row.to_dict() for _, row in selected_books.iterrows()]
     for offset in range(0, len(rows), 4):
         columns = st.columns(4)

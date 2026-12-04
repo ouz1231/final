@@ -67,7 +67,7 @@ def apply_theme() -> None:
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap');
 
         :root {
             --booklog-ivory: #F7F4ED;
@@ -90,7 +90,8 @@ def apply_theme() -> None:
             --booklog-cover-rule: rgba(255,255,255,0.55);
             --booklog-serif: 'Noto Serif KR', 'Batang', serif;
         }
-        html, body, [class*="css"], button, input, textarea, select {
+        html, body, [class*="css"], button, input, textarea, select,
+        body *:not(svg):not(svg *):not([class*="material-symbols"]):not([data-testid*="Icon"]) {
             font-family: var(--booklog-serif);
             color: var(--booklog-ink);
             font-variant-numeric: tabular-nums;
@@ -192,34 +193,35 @@ def apply_theme() -> None:
             text-align: center;
             margin: 0.35rem 0;
         }
-        .booklog-recommend-title {
-            font-family: var(--booklog-serif);
-            font-size: 18px;
-            font-weight: 600;
-            line-height: 1.45;
-            margin-top: 12px;
-            overflow-wrap: anywhere;
+        .booklog-spine-shelf {
+            height: 8px;
+            margin-bottom: 12px;
+            border-bottom: 8px solid var(--booklog-beige);
+            padding: 12px 0 0;
         }
-        .booklog-recommend-author {
-            font-size: 13px;
-            color: var(--booklog-muted);
-            margin-top: 5px;
-        }
-        .booklog-match-badge {
-            display: inline-block;
-            background: var(--booklog-burgundy);
+        .st-key-book_spine_shelf [data-testid="stButton"] button {
+            width: min(76px, 100%);
+            height: 210px;
+            overflow: hidden;
+            margin: 0 auto;
+            padding: 10px 8px;
+            border-radius: 7px 7px 0 0;
+            box-shadow: 0 4px 12px rgba(40,41,37,0.18);
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
             color: var(--booklog-white);
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            margin: 10px 0;
+            font-family: var(--booklog-serif);
+            font-size: 15px;
+            line-height: 1.4;
+            writing-mode: vertical-rl;
+            overflow-wrap: anywhere;
+            white-space: normal;
+            transition: transform 160ms ease, box-shadow 160ms ease;
         }
-        .booklog-recommend-reason {
-            font-size: 12px;
-            line-height: 1.6;
-            color: var(--booklog-muted);
-            margin: 10px 0;
+        .st-key-book_spine_shelf [data-testid="stButton"] button:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 16px rgba(40,41,37,0.24);
         }
         .booklog-report-kicker {
             font-size: 12px;

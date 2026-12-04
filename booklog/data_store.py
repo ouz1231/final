@@ -32,14 +32,13 @@ SCHEMAS: dict[str, tuple[str, ...]] = {
     "reviews": ("book_id", "one_line", "updated_at"),
     "quotes": ("quote_id", "book_id", "text", "page", "created_at"),
     "settings": ("key", "value"),
-    "candidates": ("title", "author", "genre", "tags"),
 }
-APP_TABLES = tuple(name for name in SCHEMAS if name != "candidates")
+APP_TABLES = tuple(SCHEMAS)
 BACKUP_CSV_NAMES = {f"{name}.csv" for name in SCHEMAS}
 
 
-def init_data() -> bool:
-    """필수 디렉터리와 빈 테이블 CSV를 준비하고 후보 파일의 존재 여부를 반환합니다."""
+def init_data() -> None:
+    """필수 디렉터리와 빈 테이블 CSV를 준비합니다."""
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     for name in APP_TABLES:
@@ -48,7 +47,6 @@ def init_data() -> bool:
             pd.DataFrame(columns=SCHEMAS[name]).to_csv(
                 path, index=False, encoding=ENCODING
             )
-    return (DATA_DIR / "candidates.csv").is_file()
 
 
 def _validate_table_name(name: str) -> str:
@@ -67,8 +65,6 @@ def read_table(name: str) -> pd.DataFrame:
     """지정한 CSV를 매번 읽어 데이터프레임으로 반환합니다."""
     table = _validate_table_name(name)
     path = DATA_DIR / f"{table}.csv"
-    if table == "candidates" and not path.exists():
-        return pd.DataFrame(columns=SCHEMAS[table])
     if not path.exists():
         raise FileNotFoundError(f"테이블 파일이 없습니다: {path.name}")
     try:
@@ -79,8 +75,6 @@ def read_table(name: str) -> pd.DataFrame:
             keep_default_na=False,
         )
     except pd.errors.EmptyDataError:
-        if table == "candidates":
-            raise
         logging.getLogger(__name__).warning(
             "%s is empty; treating it as a table with no rows", path.name
         )
@@ -90,8 +84,6 @@ def read_table(name: str) -> pd.DataFrame:
 def write_table(name: str, df: pd.DataFrame) -> None:
     """테이블 CSV를 임시 파일에 기록한 뒤 원자적으로 교체합니다."""
     table = _validate_table_name(name)
-    if table == "candidates":
-        raise ValueError("추천 후보 파일은 앱에서 수정할 수 없습니다.")
     expected = list(SCHEMAS[table])
     if list(df.columns) != expected:
         raise ValueError(f"{table}.csv 열은 다음 순서여야 합니다: {expected}")
@@ -114,8 +106,6 @@ def write_table(name: str, df: pd.DataFrame) -> None:
 def add_row(name: str, row: dict[str, object]) -> pd.DataFrame:
     """테이블에 행 하나를 추가하고 갱신된 데이터프레임을 반환합니다."""
     table = _validate_table_name(name)
-    if table == "candidates":
-        raise ValueError("추천 후보 파일은 앱에서 수정할 수 없습니다.")
     frame = read_table(table)
     new_frame = pd.concat(
         [
@@ -140,8 +130,6 @@ def update_row(
 ) -> pd.DataFrame:
     """키 값과 일치하는 행을 수정하고 갱신된 데이터프레임을 반환합니다."""
     table = _validate_table_name(name)
-    if table == "candidates":
-        raise ValueError("추천 후보 파일은 앱에서 수정할 수 없습니다.")
     if key_column not in SCHEMAS[table]:
         raise ValueError(f"잘못된 키 열입니다: {key_column}")
     invalid_columns = set(updates) - set(SCHEMAS[table])
@@ -160,8 +148,6 @@ def upsert_row(
 ) -> pd.DataFrame:
     """키 열 값이 있으면 행을 갱신하고 없으면 추가합니다."""
     table = _validate_table_name(name)
-    if table == "candidates":
-        raise ValueError("추천 후보 파일은 앱에서 수정할 수 없습니다.")
     if key_column not in SCHEMAS[table] or key_column not in row:
         raise ValueError(f"키 열과 키 값이 필요합니다: {key_column}")
     frame = read_table(table)
@@ -195,8 +181,6 @@ def delete_rows(
 ) -> pd.DataFrame:
     """키 값과 일치하는 행을 삭제하고 갱신된 데이터프레임을 반환합니다."""
     table = _validate_table_name(name)
-    if table == "candidates":
-        raise ValueError("추천 후보 파일은 앱에서 수정할 수 없습니다.")
     if key_column not in SCHEMAS[table]:
         raise ValueError(f"잘못된 키 열입니다: {key_column}")
     frame = read_table(table)
@@ -229,12 +213,15 @@ def delete_book_cascade(book_id: str) -> None:
     raw_path = str(matches.iloc[0]).strip() if not matches.empty else ""
     for table in ("books", "sessions", "ratings", "reviews", "quotes"):
         delete_rows(table, "book_id", book_id)
-    if not raw_path:
-        return
-    candidate = (DATA_DIR / raw_path).resolve()
     covers_root = COVERS_DIR.resolve()
-    if candidate.is_relative_to(covers_root) and candidate.is_file():
-        candidate.unlink()
+    if raw_path:
+        candidate = (DATA_DIR / raw_path).resolve()
+        if candidate.is_relative_to(covers_root) and candidate.is_file():
+            candidate.unlink()
+    for suffix in (".jpg", ".png"):
+        spine = (COVERS_DIR / f"{book_id}_spine{suffix}").resolve()
+        if spine.is_relative_to(covers_root) and spine.is_file():
+            spine.unlink()
 
 
 def make_backup_zip() -> bytes:
@@ -242,8 +229,10 @@ def make_backup_zip() -> bytes:
     init_data()
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for path in sorted(DATA_DIR.glob("*.csv")):
-            archive.write(path, arcname=path.name)
+        for name in APP_TABLES:
+            path = DATA_DIR / f"{name}.csv"
+            if path.is_file():
+                archive.write(path, arcname=path.name)
         if COVERS_DIR.exists():
             for path in sorted(COVERS_DIR.rglob("*")):
                 if path.is_file():
@@ -328,8 +317,6 @@ def restore_backup_zip(file_bytes: bytes) -> tuple[bool, str]:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         for name in csv_files:
             os.replace(staging_dir / name, DATA_DIR / name)
-        if "candidates.csv" not in csv_files:
-            (DATA_DIR / "candidates.csv").unlink(missing_ok=True)
         if COVERS_DIR.exists():
             shutil.rmtree(COVERS_DIR)
         if staged_covers.exists():

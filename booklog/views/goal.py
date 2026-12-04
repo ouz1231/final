@@ -16,6 +16,19 @@ from theme import GENRES, GENRE_COLORS, PLOTLY_TEMPLATE
 GOAL_INPUT_KEY = "yearly_goal_books_input"
 REFERENCE_DATE_KEY = "yearly_goal_reference_date"
 BALLOONS_KEY = "yearly_goal_balloons_shown"
+RING_CONTAINER_KEY = "yearly_goal_ring"
+
+# 링 위젯을 열(column) 한가운데에 놓기 위한 CSS.
+# 링 컨테이너(key=RING_CONTAINER_KEY) 안의 마크다운만 대상으로 한다.
+RING_CENTER_CSS = (
+    "<style>"
+    f".st-key-{RING_CONTAINER_KEY} [data-testid='stMarkdownContainer']"
+    "{display:flex;justify-content:center;}"
+    f".st-key-{RING_CONTAINER_KEY} [data-testid='stMarkdownContainer'] > *"
+    "{margin-left:auto;margin-right:auto;}"
+    f".st-key-{RING_CONTAINER_KEY} svg{{display:block;margin:0 auto;}}"
+    "</style>"
+)
 
 
 def _integer(value: object, default: int = 0) -> int:
@@ -45,14 +58,15 @@ def _render_goal_card(
     with st.container(border=True):
         columns = st.columns([1, 0.7, 1])
         with columns[1]:
-            ring(
-                percent,
-                f"{completed_count} / {goal}권",
-                size=200,
-                center_font_size=19,
-            )
+            with st.container(key=RING_CONTAINER_KEY):
+                ring(
+                    percent,
+                    f"{completed_count} / {goal}권",
+                    size=200,
+                    center_font_size=19,
+                )
             st.markdown(
-                f'<div class="booklog-goal-percent">{percent:.0f}% 달성</div>',
+                f'{RING_CENTER_CSS}<div class="booklog-goal-percent">{percent:.0f}% 달성</div>',
                 unsafe_allow_html=True,
             )
             st.markdown(
