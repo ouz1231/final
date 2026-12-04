@@ -134,7 +134,8 @@ def status_badge(status: str) -> None:
     }
     background, foreground = styles.get(status, (BEIGE, INK))
     _render(
-        f'<span style="display:inline-block;background:{background};color:{foreground};'
+        f'<span style="display:inline-block;background:{background};'
+        f'color:{foreground} !important;'
         f'border-radius:{PILL_RADIUS};padding:4px 10px;font-size:12px;font-weight:600;">'
         f"{_text(status)}</span>"
     )
@@ -144,7 +145,8 @@ def tag_chip(tag: str, highlight: bool = False) -> None:
     """태그를 표시하고 선택된 태그에는 버건디 강조색을 적용합니다."""
     background, foreground = (BURGUNDY, IVORY) if highlight else (BEIGE, INK)
     _render(
-        f'<span style="display:inline-block;background:{background};color:{foreground};'
+        f'<span style="display:inline-block;background:{background};'
+        f'color:{foreground} !important;'
         f'border-radius:{PILL_RADIUS};padding:5px 11px;margin:2px;font-size:12px;">'
         f"{_text(tag)}</span>"
     )
@@ -218,7 +220,8 @@ def genre_cover(title: str, author: str, genre: str) -> str:
     """책 제목과 저자를 넣은 2:3 비율 타이포 표지 HTML을 반환합니다."""
     background = GENRE_COLORS.get(genre, INK)
     return (
-        f'<div style="aspect-ratio:2/3;width:100%;background:{background};color:{IVORY};'
+        f'<div style="aspect-ratio:2/3;width:100%;background:{background};'
+        f'color:{IVORY} !important;'
         f'padding:18px 14px;box-sizing:border-box;display:flex;flex-direction:column;'
         f'justify-content:space-between;text-align:center;border-radius:{COVER_RADIUS};'
         f'box-shadow:{COVER_SHADOW};">'
@@ -363,7 +366,8 @@ def _badge_markup(status: str) -> str:
     }
     background, foreground = styles.get(status, (BEIGE, INK))
     return (
-        f'<span style="display:inline-block;background:{background};color:{foreground};'
+        f'<span style="display:inline-block;background:{background};'
+        f'color:{foreground} !important;'
         f'border-radius:{PILL_RADIUS};padding:4px 10px;font-size:12px;font-weight:600;">'
         f"{_text(status)}</span>"
     )

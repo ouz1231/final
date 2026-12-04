@@ -97,8 +97,10 @@ def apply_theme() -> None:
         html, body, [class*="css"], button, input, textarea, select,
         body *:not(svg):not(svg *):not([class*="material-symbols"]):not([data-testid*="Icon"]) {
             font-family: var(--booklog-serif);
-            color: var(--booklog-ink);
             font-variant-numeric: tabular-nums;
+        }
+        html, body, button, input, textarea, select {
+            color: var(--booklog-ink);
         }
         h1, h2, h3, blockquote, .booklog-serif {
             font-family: var(--booklog-serif);
@@ -181,7 +183,7 @@ def apply_theme() -> None:
         }
         .booklog-milestone.is-reached {
             background: var(--booklog-burgundy);
-            color: var(--booklog-ivory);
+            color: var(--booklog-ivory) !important;
         }
         .booklog-milestone.is-pending {
             background: transparent;
@@ -214,7 +216,7 @@ def apply_theme() -> None:
             background-position: center;
             background-repeat: no-repeat;
             background-size: cover;
-            color: var(--booklog-ivory);
+            color: var(--booklog-ivory) !important;
             font-family: var(--booklog-serif);
             font-size: 15px;
             line-height: 1.4;
@@ -274,9 +276,42 @@ def apply_theme() -> None:
             border-radius: 10px;
             border-color: var(--booklog-burgundy);
         }
-        .stButton > button[kind="primary"] {
-            background: var(--booklog-burgundy);
-            color: var(--booklog-ivory);
+        .stButton > button[kind="primary"],
+        .stButton > button[data-testid="stBaseButton-primary"],
+        button[data-testid="stBaseButton-primary"] {
+            background: var(--booklog-burgundy) !important;
+            border-color: var(--booklog-burgundy) !important;
+            color: var(--booklog-ivory) !important;
+        }
+        .stButton > button[kind="primary"] *,
+        .stButton > button[data-testid="stBaseButton-primary"] *,
+        button[data-testid="stBaseButton-primary"] * {
+            color: var(--booklog-ivory) !important;
+            fill: var(--booklog-ivory) !important;
+        }
+        .st-key-global_add_book button,
+        .st-key-home_start_add_book button {
+            background: var(--booklog-burgundy) !important;
+            border-color: var(--booklog-burgundy) !important;
+            color: var(--booklog-ivory) !important;
+        }
+        .st-key-global_add_book button *,
+        .st-key-home_start_add_book button * {
+            color: var(--booklog-ivory) !important;
+            fill: var(--booklog-ivory) !important;
+        }
+        [data-baseweb="tag"] {
+            background: var(--booklog-burgundy) !important;
+            color: var(--booklog-ivory) !important;
+        }
+        [data-baseweb="tag"] *,
+        [data-baseweb="tag"] svg {
+            color: var(--booklog-ivory) !important;
+            fill: var(--booklog-ivory) !important;
+        }
+        [data-testid="stSegmentedControl"] button[aria-pressed="true"],
+        [data-testid="stSegmentedControl"] button[aria-pressed="true"] * {
+            color: var(--booklog-ivory) !important;
         }
         [data-testid="stMetric"] {
             background: var(--booklog-white);
