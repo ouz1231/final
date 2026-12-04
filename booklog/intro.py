@@ -52,7 +52,7 @@ _CSS = Template("""
 .bl-src{font-family:$SANS;font-size:calc(var(--bw)*.042);color:$MUTED;animation:bl-rise ${SOURCE_DUR}s ease ${SOURCE_AT}s both;}
 .bl-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transform:translateZ(1px);animation:bl-open ${OPEN_DUR}s cubic-bezier(.6,0,.25,1) ${OPEN_AT}s both;}
 .bl-face{position:absolute;inset:0;box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
-.bl-front{background-color:$BURGUNDY;background-image:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 7%);border-radius:3px 10px 10px 3px;box-shadow:0 18px 40px rgba(40,41,37,.28);color:$WHITE;padding:calc(var(--bw)*.075);}
+.bl-front{background-color:$BURGUNDY;background-image:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 7%);border-radius:3px 10px 10px 3px;box-shadow:0 18px 40px rgba(40,41,37,.28);color:$IVORY;padding:calc(var(--bw)*.075);}
 .bl-frame{height:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.38);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--bw)*.04);text-align:center;}
 .bl-title{font-family:$SERIF;font-weight:700;font-size:calc(var(--bw)*.16);letter-spacing:.01em;line-height:1.2;}
 .bl-sub{font-family:$SANS;font-size:calc(var(--bw)*.05);opacity:.86;}

@@ -27,6 +27,7 @@ from theme import (
     GENRE_COLORS,
     GOLD,
     INK,
+    IVORY,
     MUTED,
     SPINE_DEFAULT_HEIGHT,
     SPINE_DEFAULT_WIDTH,
@@ -128,7 +129,7 @@ def status_badge(status: str) -> None:
     """책의 상태를 명세된 색상의 배지로 표시합니다."""
     styles = {
         "위시": (BEIGE, INK),
-        "읽는 중": (BURGUNDY, WHITE),
+        "읽는 중": (BURGUNDY, IVORY),
         "완독": (COMPLETED_BG, COMPLETED_INK),
     }
     background, foreground = styles.get(status, (BEIGE, INK))
@@ -141,7 +142,7 @@ def status_badge(status: str) -> None:
 
 def tag_chip(tag: str, highlight: bool = False) -> None:
     """태그를 표시하고 선택된 태그에는 버건디 강조색을 적용합니다."""
-    background, foreground = (BURGUNDY, WHITE) if highlight else (BEIGE, INK)
+    background, foreground = (BURGUNDY, IVORY) if highlight else (BEIGE, INK)
     _render(
         f'<span style="display:inline-block;background:{background};color:{foreground};'
         f'border-radius:{PILL_RADIUS};padding:5px 11px;margin:2px;font-size:12px;">'
@@ -217,7 +218,7 @@ def genre_cover(title: str, author: str, genre: str) -> str:
     """책 제목과 저자를 넣은 2:3 비율 타이포 표지 HTML을 반환합니다."""
     background = GENRE_COLORS.get(genre, INK)
     return (
-        f'<div style="aspect-ratio:2/3;width:100%;background:{background};color:{WHITE};'
+        f'<div style="aspect-ratio:2/3;width:100%;background:{background};color:{IVORY};'
         f'padding:18px 14px;box-sizing:border-box;display:flex;flex-direction:column;'
         f'justify-content:space-between;text-align:center;border-radius:{COVER_RADIUS};'
         f'box-shadow:{COVER_SHADOW};">'
@@ -357,7 +358,7 @@ def _badge_markup(status: str) -> str:
     """책 카드 안에 삽입할 상태 배지 HTML을 만듭니다."""
     styles = {
         "위시": (BEIGE, INK),
-        "읽는 중": (BURGUNDY, WHITE),
+        "읽는 중": (BURGUNDY, IVORY),
         "완독": (COMPLETED_BG, COMPLETED_INK),
     }
     background, foreground = styles.get(status, (BEIGE, INK))

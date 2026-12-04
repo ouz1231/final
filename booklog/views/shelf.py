@@ -7,8 +7,10 @@ import streamlit as st
 import data_store
 from book_dialogs import open_edit_book_dialog
 from components import book_card, book_spine, empty_state, page_header, section_title
+from theme import GENRES, GENRE_TAGS
 
 STATUS_OPTIONS = ("위시", "읽는 중", "완독")
+ALL_TAGS = tuple(tag for genre in GENRES for tag in GENRE_TAGS[genre])
 
 
 def _integer(value: object, default: int = 0) -> int:
@@ -24,6 +26,49 @@ def _sync_selected_status(reverse_options: dict[str, str]) -> None:
     selected = st.session_state.get("shelf_status_control")
     if selected in reverse_options:
         st.session_state["shelf_selected_status"] = reverse_options[selected]
+
+
+def _filter_books(books):
+    """제목·장르·태그·상태 검색 조건에 맞는 책만 반환합니다."""
+    title_query = st.text_input("책 제목 검색", key="shelf_title_search").strip()
+    genre_filter, tag_filter, status_filter = st.columns(3)
+    with genre_filter:
+        selected_genre = st.selectbox(
+            "장르",
+            ("전체", *GENRES),
+            key="shelf_genre_filter",
+        )
+    with tag_filter:
+        selected_tag = st.selectbox(
+            "태그",
+            ("전체", *ALL_TAGS),
+            key="shelf_tag_filter",
+        )
+    with status_filter:
+        selected_status = st.selectbox(
+            "상태",
+            ("전체", *STATUS_OPTIONS),
+            key="shelf_status_filter",
+        )
+
+    filtered = books.copy()
+    if title_query:
+        filtered = filtered.loc[
+            filtered["title"].astype(str).str.contains(
+                title_query, case=False, regex=False, na=False
+            )
+        ]
+    if selected_genre != "전체":
+        filtered = filtered.loc[filtered["genre"] == selected_genre]
+    if selected_tag != "전체":
+        filtered = filtered.loc[
+            filtered["tags"]
+            .astype(str)
+            .map(lambda tags: selected_tag in (tag.strip() for tag in tags.split(";")))
+        ]
+    if selected_status != "전체":
+        filtered = filtered.loc[filtered["status"] == selected_status]
+    return filtered
 
 
 def _start_reading(book: dict[str, str]) -> None:
@@ -253,6 +298,11 @@ def render() -> None:
     books = data_store.read_table("books")
     if books.empty:
         empty_state("아직 책이 없어요. ＋ 책 추가로 시작해 보세요.")
+        return
+
+    books = _filter_books(books)
+    if books.empty:
+        empty_state("검색 조건에 맞는 책이 없어요.")
         return
 
     ratings = data_store.read_table("ratings")

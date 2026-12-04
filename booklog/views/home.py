@@ -112,7 +112,7 @@ _HERO_STYLE = """
   font-size: clamp(1.3rem, 2.5vw, 2rem);
   line-height: 1.45;
   letter-spacing: 0.03em;
-  color: #FFFFFF !important;
+  color: var(--booklog-ivory) !important;
   text-shadow: 0 2px 18px rgba(10, 8, 20, 0.7);
   word-break: keep-all;
 }
@@ -122,7 +122,7 @@ _HERO_STYLE = """
   font-weight: 300;
   font-size: clamp(0.88rem, 1.3vw, 1.04rem);
   letter-spacing: 0.04em;
-  color: #FFFFFF !important;
+  color: var(--booklog-ivory) !important;
   text-shadow: 0 1px 12px rgba(10, 8, 20, 0.8);
   word-break: keep-all;
 }

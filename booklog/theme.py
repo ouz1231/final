@@ -181,7 +181,7 @@ def apply_theme() -> None:
         }
         .booklog-milestone.is-reached {
             background: var(--booklog-burgundy);
-            color: var(--booklog-white);
+            color: var(--booklog-ivory);
         }
         .booklog-milestone.is-pending {
             background: transparent;
@@ -214,7 +214,7 @@ def apply_theme() -> None:
             background-position: center;
             background-repeat: no-repeat;
             background-size: cover;
-            color: var(--booklog-white);
+            color: var(--booklog-ivory);
             font-family: var(--booklog-serif);
             font-size: 15px;
             line-height: 1.4;
@@ -276,7 +276,7 @@ def apply_theme() -> None:
         }
         .stButton > button[kind="primary"] {
             background: var(--booklog-burgundy);
-            color: var(--booklog-white);
+            color: var(--booklog-ivory);
         }
         [data-testid="stMetric"] {
             background: var(--booklog-white);
