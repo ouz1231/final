@@ -5,6 +5,7 @@ from datetime import datetime
 import streamlit as st
 
 from data_store import init_data, make_backup_zip, restore_backup_zip
+from intro import render_intro
 from theme import apply_theme
 from views import calendar_view, goal, home, report, review, shelf, timer
 
@@ -17,6 +18,7 @@ st.set_page_config(
 
 apply_theme()
 init_data()
+render_intro()
 
 with st.sidebar:
     st.markdown(
