@@ -41,18 +41,25 @@ def _parse_finish_date(value: object) -> date | None:
 
 def _pace_status(
     completed_count: int,
-    expected_count: float,
     goal: int,
-    elapsed_days: int,
 ) -> str:
-    """실제 완독 수를 기대 완독 수와 비교한 상태를 반환합니다."""
+    """목표 달성률 구간에 따른 현재 페이스 상태를 반환합니다."""
     if goal == 0:
-        return "목표가 0권이라 페이스를 계산할 수 없어요."
-    if elapsed_days == 0 or completed_count >= expected_count:
-        return "앞서가는 중" if completed_count > expected_count else "순항 중"
-    if completed_count >= expected_count - 1:
-        return "순항 중"
-    return "조금 뒤처졌어요"
+        return "-"
+    if completed_count > goal:
+        return "앞서가는 중"
+    if completed_count == goal:
+        return "올해의 책장 완성!"
+
+    if completed_count * 5 < goal:
+        return "기분 좋은 시작"
+    if completed_count * 5 < goal * 2:
+        return "책장이 채워지는 중"
+    if completed_count * 5 < goal * 3:
+        return "순조롭게 진행 중"
+    if completed_count * 5 < goal * 4:
+        return "목표에 가까워지는 중"
+    return "마지막 한 걸음"
 
 
 def calculate_yearly_goal_metrics(
@@ -91,9 +98,7 @@ def calculate_yearly_goal_metrics(
     )
     pace_status = _pace_status(
         completed_count,
-        expected_books,
         goal,
-        elapsed_days,
     )
     achieved = goal > 0 and completed_count >= goal
 
