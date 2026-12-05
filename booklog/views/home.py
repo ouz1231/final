@@ -11,7 +11,6 @@ import data_store
 from components import (
     book_card,
     empty_state,
-    kpi_card,
     page_header,
     quote_card,
     ring,
@@ -47,8 +46,10 @@ _HERO_STYLE = """
 .bl-hero {
   position: relative;
   width: 100%;
-  min-height: 260px;
-  height: clamp(260px, 26vw, 330px);
+  container-type: inline-size;
+  min-height: 340px;
+  height: 46vh;
+  max-height: 620px;
   border-radius: 14px;
   overflow: hidden;
   isolation: isolate;
@@ -75,43 +76,82 @@ _HERO_STYLE = """
 }
 .bl-hero-copy {
   position: absolute;
-  inset: 0;
+  left: 5%;
+  bottom: 7%;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.85rem;
-  padding: 0 1.5rem;
-  text-align: center;
+  align-items: flex-start;
+  gap: 0.35rem;
+  max-width: 42%;
+  text-align: left;
 }
-.bl-hero-ornament {
+.bl-hero-note {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  color: #e6c58a;
-  opacity: 0.85;
+  transform: translateY(-50%);
+  color: var(--booklog-ivory);
+  text-shadow: 0 1px 8px rgba(10, 8, 20, 0.8);
 }
-.bl-hero-ornament::before,
-.bl-hero-ornament::after {
-  content: "";
-  width: clamp(36px, 6vw, 72px);
+.bl-hero-note.is-west {
+  flex-direction: row-reverse;
+  transform: translate(-100%, -50%);
+}
+.bl-hero-note-dot {
+  flex: 0 0 auto;
+  width: max(4px, 0.55cqw);
+  height: max(4px, 0.55cqw);
+  border: 1px solid var(--booklog-ivory);
+  border-radius: 50%;
+  background: var(--booklog-gold);
+  box-shadow: 0 0 0 max(2px, 0.25cqw) rgba(247, 244, 237, 0.18);
+}
+.bl-hero-note-rule {
+  flex: 0 0 auto;
+  width: 5cqw;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #e6c58a, transparent);
+  background: rgba(247, 244, 237, 0.72);
 }
-.bl-hero-ornament span {
-  width: 6px;
-  height: 6px;
-  transform: rotate(45deg);
-  border: 1px solid #e6c58a;
+.bl-hero-note-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 13cqw;
+  padding: 0 0 0.35cqw;
+  border-bottom: 1px solid rgba(247, 244, 237, 0.55);
+  color: var(--booklog-ivory);
+}
+.bl-hero-note.is-west .bl-hero-note-copy {
+  align-items: flex-end;
+  text-align: right;
+}
+.bl-hero-note-label {
+  color: var(--booklog-ivory);
+  font-family: var(--booklog-serif);
+  font-size: clamp(8px, 0.95cqw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.bl-hero-note-value {
+  color: var(--booklog-ivory);
+  font-family: var(--booklog-serif);
+  font-size: clamp(13px, 2.15cqw, 25px);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 .bl-hero .bl-hero-greeting {
   margin: 0;
   font-family: var(--booklog-serif);
-  font-weight: 500;
-  font-size: clamp(1.3rem, 2.5vw, 2rem);
-  line-height: 1.45;
-  letter-spacing: 0.03em;
+  font-weight: 600;
+  font-size: clamp(1rem, 2.1cqw, 21px);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
   color: var(--booklog-ivory) !important;
   text-shadow: 0 2px 18px rgba(10, 8, 20, 0.7);
   word-break: keep-all;
@@ -120,11 +160,18 @@ _HERO_STYLE = """
   margin: 0;
   font-family: var(--booklog-serif);
   font-weight: 300;
-  font-size: clamp(0.88rem, 1.3vw, 1.04rem);
-  letter-spacing: 0.04em;
+  font-size: clamp(0.75rem, 1.1cqw, 13px);
+  letter-spacing: 0.02em;
   color: var(--booklog-ivory) !important;
   text-shadow: 0 1px 12px rgba(10, 8, 20, 0.8);
   word-break: keep-all;
+}
+@container (max-width: 700px) {
+  .bl-hero-note-rule { width: 3cqw; }
+  .bl-hero-note-copy { min-width: 19cqw; }
+  .bl-hero-note-label { font-size: clamp(7px, 1.2cqw, 9px); }
+  .bl-hero-note-value { font-size: clamp(11px, 2.4cqw, 16px); }
+  .bl-hero-copy { max-width: 46%; }
 }
 .bl-hero .bl-star { animation: bl-twinkle 4.5s ease-in-out infinite; }
 .bl-hero .bl-star:nth-of-type(2n) { animation-delay: -1.6s; animation-duration: 5.5s; }
@@ -322,22 +369,35 @@ def _compact_html(markup: str) -> str:
     return "".join(line.strip() for line in markup.splitlines())
 
 
-def _render_hero(today: date) -> None:
-    """감성적인 서재 일러스트 배경 위에 인사말과 날짜별 문구를 표시합니다."""
+def _render_hero(
+    today: date,
+    annotations: tuple[tuple[str, str, int, int, bool], ...],
+) -> None:
+    """밤 창문 장면 위에 여섯 가지 독서 지표와 날짜별 인사말을 표시합니다."""
     message_index = (today.timetuple().tm_yday - 1) % len(DAILY_MESSAGES)
-    message = html.escape(DAILY_MESSAGES[message_index])
+    message = html.escape(DAILY_MESSAGES[message_index], quote=True)
+    notes = "".join(
+        '<div class="bl-hero-note'
+        f'{" is-west" if west else ""}" style="--x:{x}%;--y:{y}%;">'
+        '<span class="bl-hero-note-dot"></span>'
+        '<span class="bl-hero-note-rule"></span>'
+        '<span class="bl-hero-note-copy">'
+        f'<span class="bl-hero-note-label">{html.escape(label, quote=True)}</span>'
+        f'<span class="bl-hero-note-value">{html.escape(value, quote=True)}</span>'
+        "</span></div>"
+        for label, value, x, y, west in annotations
+    )
     hero_markup = (
         _compact_html(_HERO_STYLE)
         + '<div class="bl-hero">'
         + _compact_html(_HERO_SCENE)
         + '<div class="bl-hero-copy">'
-        + '<div class="bl-hero-ornament"><span></span></div>'
         + '<p class="bl-hero-greeting">안녕하세요, 오늘도 책과 함께해요.</p>'
         + f'<p class="bl-hero-message">{message}</p>'
-        + "</div></div>"
+        + "</div>"
+        + f'<div class="bl-hero-annotations">{notes}</div></div>'
     )
-    with st.container(border=True):
-        st.markdown(hero_markup, unsafe_allow_html=True)
+    st.markdown(hero_markup, unsafe_allow_html=True)
 
 
 def _render_year_goal(books, today: date) -> None:
@@ -455,8 +515,6 @@ def render() -> None:
 
     reading_count = int((books["status"] == "읽는 중").sum())
     today_minutes = _today_reading_minutes(sessions, today)
-    _render_hero(today)
-
     yearly_complete = calculate_yearly_goal_metrics(
         books,
         DEFAULT_YEARLY_GOAL,
@@ -474,18 +532,15 @@ def render() -> None:
         if valid_ratings
         else "—"
     )
-    kpis = (
-        ("올해 완독 권수", f"{yearly_complete.completed_count}권"),
-        ("올해 총 독서 시간", _format_duration(yearly_minutes)),
-        ("이번 달 독서일 수", f"{monthly_days}일"),
-        ("평균 별점", average_rating),
-        ("오늘 독서 시간", _format_duration(today_minutes)),
-        ("읽는 중인 책", f"{reading_count}권"),
+    annotations = (
+        ("TOTAL TIME", _format_duration(yearly_minutes), 17, 29, False),
+        ("READING DAYS", f"{monthly_days}일", 20, 64, False),
+        ("READING NOW", f"{reading_count}권", 88, 23, True),
+        ("TODAY", _format_duration(today_minutes), 86, 41, True),
+        ("BOOKS READ", f"{yearly_complete.completed_count}권", 83, 63, True),
+        ("AVG. RATING", average_rating, 76, 83, True),
     )
-    columns = st.columns(len(kpis))
-    for column, (label, value) in zip(columns, kpis, strict=True):
-        with column:
-            kpi_card(label, value)
+    _render_hero(today, annotations)
 
     if books.empty:
         _render_empty_library_prompt()
