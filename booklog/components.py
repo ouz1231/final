@@ -133,11 +133,15 @@ def status_badge(status: str) -> None:
         "완독": (COMPLETED_BG, COMPLETED_INK),
     }
     background, foreground = styles.get(status, (BEIGE, INK))
+    badge_class = "booklog-status-badge"
+    if status == "읽는 중":
+        badge_class += " booklog-status-badge-reading"
     _render(
-        f'<span style="display:inline-block;background:{background};'
+        f'<span class="{badge_class}" style="display:inline-block;'
+        f'background:{background};'
         f'color:{foreground} !important;'
         f'border-radius:{PILL_RADIUS};padding:4px 10px;font-size:12px;font-weight:600;">'
-        f"{_text(status)}</span>"
+        f"<span>{_text(status)}</span></span>"
     )
 
 
@@ -365,11 +369,15 @@ def _badge_markup(status: str) -> str:
         "완독": (COMPLETED_BG, COMPLETED_INK),
     }
     background, foreground = styles.get(status, (BEIGE, INK))
+    badge_class = "booklog-status-badge"
+    if status == "읽는 중":
+        badge_class += " booklog-status-badge-reading"
     return (
-        f'<span style="display:inline-block;background:{background};'
+        f'<span class="{badge_class}" style="display:inline-block;'
+        f'background:{background};'
         f'color:{foreground} !important;'
         f'border-radius:{PILL_RADIUS};padding:4px 10px;font-size:12px;font-weight:600;">'
-        f"{_text(status)}</span>"
+        f"<span>{_text(status)}</span></span>"
     )
 
 

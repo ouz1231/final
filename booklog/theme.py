@@ -272,6 +272,14 @@ def apply_theme() -> None:
             line-height: 1.8;
             color: var(--booklog-ink);
         }
+        .booklog-status-badge-reading,
+        .booklog-status-badge-reading > span {
+            color: var(--booklog-ivory) !important;
+            -webkit-text-fill-color: var(--booklog-ivory) !important;
+        }
+        .booklog-status-badge-reading {
+            background: var(--booklog-burgundy) !important;
+        }
         .stButton > button, .stDownloadButton > button {
             border-radius: 10px;
             border-color: var(--booklog-burgundy);
