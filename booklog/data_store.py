@@ -290,16 +290,7 @@ def restore_backup_zip(file_bytes: bytes) -> tuple[bool, str]:
     try:
         with zipfile.ZipFile(io.BytesIO(file_bytes)) as archive:
             csv_files, cover_files = _validate_backup(archive)
-        staging_dir = Path(tempfile.mkdtemp(prefix="booklog_restore_"))
-        for name, content in csv_files.items():
-            (staging_dir / name).write_bytes(content)
-        staged_covers = staging_dir / "covers"
-        for name, content in cover_files.items():
-            relative = PurePosixPath(name).relative_to("covers")
-            target = staged_covers.joinpath(*relative.parts)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
-
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         backup_path = BACKUP_DIR / timestamp
         BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -314,7 +305,19 @@ def restore_backup_zip(file_bytes: bytes) -> tuple[bool, str]:
         else:
             backup_path.mkdir(parents=True)
 
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        # Stage inside DATA_DIR so os.replace always stays on the destination filesystem.
+        staging_dir = Path(
+            tempfile.mkdtemp(prefix=".booklog_restore_", dir=DATA_DIR)
+        )
+        for name, content in csv_files.items():
+            (staging_dir / name).write_bytes(content)
+        staged_covers = staging_dir / "covers"
+        for name, content in cover_files.items():
+            relative = PurePosixPath(name).relative_to("covers")
+            target = staged_covers.joinpath(*relative.parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+
         for name in csv_files:
             os.replace(staging_dir / name, DATA_DIR / name)
         if COVERS_DIR.exists():
