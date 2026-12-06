@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import tempfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Protocol
 
@@ -88,7 +88,10 @@ def _find_completion_session(book_id: str, finish_date: str) -> dict[str, str] |
     matching = sessions.loc[
         (sessions["book_id"] == book_id)
         & (sessions["source"] == "manual")
-        & (sessions["end_dt"].str[:10] == finish_date)
+        & (
+            (sessions["start_dt"].str[:10] == finish_date)
+            | (sessions["end_dt"].str[:10] == finish_date)
+        )
     ]
     if matching.empty:
         return None
@@ -248,18 +251,22 @@ def _remove_spine(book_id: str) -> None:
 
 
 def _completion_session_row(
-    book_id: str, finish_date: date, minutes: int, session_id: str | None = None
+    book_id: str,
+    finish_date: date,
+    minutes: int,
+    pages_read: int,
+    session_id: str | None = None,
 ) -> dict[str, object]:
-    """완독일 기준으로 수동 독서 세션 행을 생성합니다."""
-    end_dt = datetime.combine(finish_date, datetime.now().time().replace(microsecond=0))
-    start_dt = end_dt - timedelta(minutes=minutes)
+    """완독일에 시작한 수동 독서 세션에 완독 페이지와 시간을 기록합니다."""
+    start_dt = datetime.combine(finish_date, time.min)
+    end_dt = start_dt + timedelta(minutes=minutes)
     return {
         "session_id": session_id or data_store.new_id(),
         "book_id": book_id,
         "start_dt": start_dt.strftime("%Y-%m-%d %H:%M:%S"),
         "end_dt": end_dt.strftime("%Y-%m-%d %H:%M:%S"),
         "minutes": minutes,
-        "pages_read": "",
+        "pages_read": pages_read,
         "source": "manual",
     }
 
@@ -481,7 +488,11 @@ def _render_book_fields(
                 else None
             )
             session_row = _completion_session_row(
-                target_id, finish_date, minutes, session_id or None
+                target_id,
+                finish_date,
+                minutes,
+                int(total_pages),
+                session_id or None,
             )
             if session_id:
                 data_store.update_row("sessions", "session_id", session_id, session_row)
