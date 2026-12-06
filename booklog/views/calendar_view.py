@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import calendar
-from datetime import date
+from datetime import date, datetime, timedelta
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -39,6 +39,51 @@ def _month_sessions(sessions, month: date):
     """시작일이 지정한 연·월에 속하는 세션만 반환합니다."""
     month_prefix = month.strftime("%Y-%m")
     return sessions.loc[sessions["start_dt"].str[:7] == month_prefix].copy()
+
+
+def _include_completion_pages(sessions, books):
+    """완독 책 추가 시 만든 기존 빈 세션에 책의 총 페이지를 보충합니다."""
+    completed = books.loc[
+        (books["status"] == "완독") & (books["finish_date"] != "")
+    ]
+    result = sessions.copy()
+    for _, book in completed.iterrows():
+        book_id = str(book["book_id"])
+        finish_date = str(book["finish_date"])
+        total_pages = _integer(book["total_pages"])
+        if total_pages <= 0:
+            continue
+        try:
+            finish_day = date.fromisoformat(finish_date)
+        except ValueError:
+            continue
+
+        pages_are_missing = result["pages_read"].astype(str).str.strip().map(
+            lambda pages: not pages or _integer(pages) == 0
+        )
+        is_matching_manual_session = (
+            (result["book_id"] == book_id)
+            & (result["source"] == "manual")
+            & (
+                (result["start_dt"].astype(str).str[:10] == finish_date)
+                | (result["end_dt"].astype(str).str[:10] == finish_date)
+            )
+            & pages_are_missing
+        )
+        matches = result.index[is_matching_manual_session]
+        if len(matches) == 0:
+            continue
+
+        session_index = matches[-1]
+        minutes = _integer(result.at[session_index, "minutes"])
+        start_dt = datetime.combine(finish_day, datetime.min.time())
+        end_dt = start_dt + timedelta(minutes=minutes)
+        result.at[session_index, "start_dt"] = start_dt.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+        result.at[session_index, "end_dt"] = end_dt.strftime("%Y-%m-%d %H:%M:%S")
+        result.at[session_index, "pages_read"] = str(total_pages)
+    return result
 
 
 def _session_totals(month_sessions) -> tuple[dict[str, dict[str, int]], int, int, bool]:
@@ -310,6 +355,7 @@ def render() -> None:
     )
     sessions = data_store.read_table("sessions")
     books = data_store.read_table("books")
+    sessions = _include_completion_pages(sessions, books)
     month_sessions = _month_sessions(sessions, month)
     totals, total_minutes, total_pages, has_page_records = _session_totals(
         month_sessions
