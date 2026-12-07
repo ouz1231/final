@@ -5,6 +5,7 @@ from __future__ import annotations
 import calendar
 import html
 import io
+import math
 from datetime import date
 
 import plotly.graph_objects as go
@@ -411,6 +412,92 @@ def _render_highlights(
         )
 
 
+def _render_next_year_recommendations(
+    year: int,
+    completed_books: list[dict[str, str]],
+    yearly_goal: int,
+    total_pages: int,
+    total_minutes: int,
+    reviews: pd.DataFrame,
+) -> None:
+    """올해 목표와 기록을 바탕으로 다음 해 독서 목표 후보를 제안합니다."""
+    completed_count = len(completed_books)
+    if completed_count >= yearly_goal:
+        book_goal = math.ceil(max(completed_count, yearly_goal) * 1.1)
+    else:
+        book_goal = max(completed_count, yearly_goal)
+
+    recommendations = [
+        (
+            "완독 권수",
+            f"{book_goal}권",
+            f"올해 목표 {yearly_goal}권 · 완독 {completed_count}권",
+        )
+    ]
+    if total_pages > 0:
+        page_goal = math.ceil(total_pages * 1.1 / 100) * 100
+        recommendations.append(
+            ("총 페이지", f"{page_goal:,}쪽", f"올해 {total_pages:,}쪽")
+        )
+    if total_minutes > 0:
+        reading_hours = total_minutes / 60
+        hour_goal = math.ceil(reading_hours * 1.1)
+        recommendations.append(
+            (
+                "독서 시간",
+                f"연 {hour_goal}시간",
+                f"올해 {reading_hours:.1f}시간",
+            )
+        )
+
+    genres_read = {
+        book.get("genre", "").strip()
+        for book in completed_books
+        if book.get("genre", "").strip() in GENRES
+    }
+    if genres_read:
+        genre_goal = min(len(GENRES), len(genres_read) + 1)
+        recommendations.append(
+            (
+                "장르 다양성",
+                f"{genre_goal}종",
+                f"올해 {len(genres_read)}종의 장르를 읽었어요",
+            )
+        )
+
+    completed_ids = {book["book_id"] for book in completed_books}
+    reviewed_ids = {
+        str(review["book_id"])
+        for _, review in reviews.iterrows()
+        if str(review["book_id"]) in completed_ids
+        and str(review["one_line"]).strip()
+    }
+    if completed_count > 0:
+        review_goal = math.ceil(book_goal * 0.8)
+        recommendations.append(
+            (
+                "한줄평 기록",
+                f"{review_goal}권",
+                f"올해 {len(reviewed_ids)}/{completed_count}권 · 내년 목표의 80%",
+            )
+        )
+
+    section_title(f"{year + 1}년 목표 추천")
+    st.caption(
+        "달성한 완독 목표와 쪽수·시간은 약 10% 높이고, 장르는 1종 추가, "
+        "한줄평은 내년 완독 목표의 80%를 제안해요."
+    )
+    for start in range(0, len(recommendations), 3):
+        columns = st.columns(3)
+        for column, (label, value, basis) in zip(
+            columns,
+            recommendations[start : start + 3],
+            strict=False,
+        ):
+            with column:
+                kpi_card(label, value, basis)
+
+
 def _render_csv_download(
     year: int,
     completed_books: list[dict[str, str]],
@@ -524,6 +611,14 @@ def render() -> None:
 
     quotes = data_store.read_table("quotes")
     _render_highlights(completed_books, best_book, quotes)
+    _render_next_year_recommendations(
+        selected_year,
+        completed_books,
+        yearly_goal,
+        total_pages,
+        total_minutes,
+        reviews,
+    )
     section_title("완독 목록 내려받기")
     _render_csv_download(
         selected_year,
